@@ -15,6 +15,7 @@ import microcontroller
 microcontroller.cpu.frequency = 150_000_000  # set first; 300_000_000 for more headroom
 
 import os  # noqa: E402
+import sys  # noqa: E402
 from array import array  # noqa: E402
 
 import audiobusio  # noqa: E402
@@ -25,12 +26,17 @@ import neopixel  # noqa: E402
 import pwmio  # noqa: E402
 import sdioio  # noqa: E402
 import storage  # noqa: E402
+import supervisor  # noqa: E402
 
 RATE = 96000
 ALBUM = "/sd/music"
 VOLUME = 0.5
 
-displayio.release_displays()
+# Release any display and its resources kept from an earlier run.
+if sys.implementation.version[0] < 11:
+    displayio.release_displays()
+elif supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 neopixel.NeoPixel(board.NEOPIXEL, 5).fill(0)  # LED switching is audible on headphones
 
 # Order matters: import the decoder and allocate the audio buffers while internal
